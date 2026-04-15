@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Treinamento Interativo - CAI</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  text-align: center;
+}
+.container {
+  background: white;
+  padding: 20px;
+  margin: 40px auto;
+  width: 60%;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+button {
+  padding: 10px;
+  margin: 10px;
+  cursor: pointer;
+}
+.hidden { display: none; }
+.correct { color: green; }
+.wrong { color: red; }
+</style>
+</head>
+<body>
+
+<div class="container" id="start">
+  <h2>Treinamento Interativo</h2>
+  <p>Este sistema segue o modelo CAI (Drill and Practice). Você responderá perguntas e receberá feedback imediato.</p>
+  <button onclick="startQuiz()">Começar</button>
+</div>
+
+<div class="container hidden" id="quiz">
+  <h3 id="question"></h3>
+  <div id="options"></div>
+  <p id="feedback"></p>
+  <button onclick="showHint()">Dica</button>
+  <p id="hint"></p>
+  <button onclick="nextQuestion()">Próxima</button>
+</div>
+
+<div class="container hidden" id="result">
+  <h2>Resultado</h2>
+  <p id="score"></p>
+  <p id="interpretation"></p>
+</div>
+
+<script>
+let questions = [
+  {
+    q: "Você recebe uma notícia suspeita no WhatsApp. O que fazer?",
+    options: ["Compartilhar", "Verificar a fonte", "Ignorar"],
+    answer: 1,
+    hint: "Pense em responsabilidade digital"
+  },
+  {
+    q: "Um familiar manda uma notícia de caráter duvidoso, o que fazer?",
+    options: ["Acreditar e compartilhar imediatamente", "Verificar em fontes confiáveis antes de agir", "Responder concordando sem checar"],
+    answer: 1,
+    hint: "Mesmo vindo de alguém conhecido, confirme a informação em fontes confiáveis"
+  },
+  {
+    q: "Alguns sites me pediram a senha do meu email para completar o cadastro. O que fazer?",
+    options: ["Fornecer a senha normalmente", "Não fornecer a senha e sair do site", "Usar uma senha mais simples para facilitar"],
+    answer: 1,
+    hint: "Nenhum site legítimo pede a senha do seu email"
+  },
+  {
+    q: "Recebi um email com promoção de viagens, mas não tenho certeza se é real. O que fazer com os links?",
+    options: ["Clicar diretamente no link", "Verificar o remetente e o endereço do link antes de clicar", "Compartilhar com amigos"],
+    answer: 1,
+    hint: "Links podem ser falsos mesmo parecendo reais"
+  },
+  {
+    q: "Recebi uma mensagem de uma pessoa informando que é meu gerente do banco e que precisa dos meus dados pessoais. O que fazer?",
+    options: ["Enviar os dados solicitados", "Não enviar e entrar em contato com o banco por canais oficiais", "Ignorar totalmente"],
+    answer: 1,
+    hint: "Bancos não pedem dados sensíveis por mensagem"
+  }
+];
+
+let current = 0;
+let score = 0;
+let mistakes = 0;
+
+function startQuiz() {
+  document.getElementById('start').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  let q = questions[current];
+  document.getElementById('question').innerText = q.q;
+  let optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  document.getElementById('feedback').innerText = '';
+  document.getElementById('hint').innerText = '';
+
+  q.options.forEach((opt, i) => {
+    let btn = document.createElement('button');
+    btn.innerText = opt;
+    btn.onclick = () => checkAnswer(i);
+    optionsDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  let q = questions[current];
+  if (i === q.answer) {
+    document.getElementById('feedback').innerText = 'Correto!';
+    document.getElementById('feedback').className = 'correct';
+    score++;
+  } else {
+    document.getElementById('feedback').innerText = 'Errado!';
+    document.getElementById('feedback').className = 'wrong';
+    mistakes++;
+  }
+}
+
+function showHint() {
+  document.getElementById('hint').innerText = questions[current].hint;
+}
+
+function nextQuestion() {
+  current++;
+  if (current < questions.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz').classList.add('hidden');
+  document.getElementById('result').classList.remove('hidden');
+
+  document.getElementById('score').innerText = `Você acertou ${score} de ${questions.length}`;
+
+  let interpretation = '';
+  if (score === questions.length) {
+    interpretation = 'Excelente! Você domina o tema.';
+  } else if (score >= 3) {
+    interpretation = 'Bom desempenho! Mas pode melhorar.';
+  } else {
+    interpretation = 'Precisa revisar o conteúdo.';
+  }
+
+  if (mistakes > 2) {
+    interpretation += ' Dica: revise conceitos básicos.';
+  }
+
+  document.getElementById('interpretation').innerText = interpretation;
+}
+</script>
+
+</body>
+</html>
